@@ -1,5 +1,5 @@
 
-import { Plus, Save, RotateCcw, PencilLine } from "lucide-react";
+import { Save, RotateCcw, PencilLine } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

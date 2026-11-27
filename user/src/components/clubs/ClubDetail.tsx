@@ -4,11 +4,11 @@ import { useParams } from "react-router-dom";
 import {
   UsersRound,
   UserRound,
-  ArrowUpRight,
+  
   Sparkles,
   BookOpen,
   GraduationCap,
-  Building2,
+  
 } from "lucide-react";
 
 import { getClubById } from "@/services/clubsApi";

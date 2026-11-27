@@ -1,6 +1,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Play, Flag ,Newspaper,Phone,GraduationCap,ArrowUpRight } from "lucide-react";
+import { Play ,Newspaper,Phone,GraduationCap,ArrowUpRight } from "lucide-react";
 
 import { getCarousel } from "@/services/carouselApi";
 import { API_BASE_URL } from "@/config/constants";

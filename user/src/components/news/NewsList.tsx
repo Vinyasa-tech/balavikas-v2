@@ -19,32 +19,6 @@ interface Props {
   onSelect: (item: NewsItem) => void;
 }
 
-const formatDate = (dateString: string) => {
-  if (!dateString) return { day: "", month: "", year: "" };
-
-  let date: Date;
-  const match = dateString.match(/^(\d{4})-(\d{2})-(\d{2})/);
-
-  if (match) {
-    date = new Date(
-      Number(match[1]),
-      Number(match[2]) - 1,
-      Number(match[3])
-    );
-  } else {
-    date = new Date(dateString);
-  }
-
-  if (isNaN(date.getTime())) {
-    return { day: "", month: "", year: "" };
-  }
-
-  return {
-    day: date.getDate().toString().padStart(2, "0"),
-    month: date.toLocaleString("en-US", { month: "short" }),
-    year: date.getFullYear().toString(),
-  };
-};
 
 const NewsList = ({ news, onSelect }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);

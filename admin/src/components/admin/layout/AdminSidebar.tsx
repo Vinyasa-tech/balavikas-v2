@@ -15,7 +15,7 @@ import {
   Quote,
   Clapperboard,
   ClipboardList,
-  GraduationCap,
+ 
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";

@@ -1,13 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+
 
 import {
   GraduationCap,
   BookOpen,
   Users,
   Lightbulb,
-  ArrowRight,
+ 
 } from "lucide-react";
 
 import { getFaculty } from "@/services/facultyApi";
@@ -48,7 +48,7 @@ const facultyFeatures = [
 ];
 
 export default function FacultyMember() {
-  const navigate = useNavigate();
+  
 
   const [faculty, setFaculty] = useState<Faculty[]>([]);
   const [loading, setLoading] = useState(true);

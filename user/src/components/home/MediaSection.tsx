@@ -45,13 +45,13 @@ const getYouTubeEmbedUrl = (url: string = "") => {
     : "";
 };
 
-const getVideoThumbnail = (url: string = "") => {
-  const id = getYouTubeVideoId(url);
+// const getVideoThumbnail = (url: string = "") => {
+//   const id = getYouTubeVideoId(url);
 
-  return id
-    ? `https://img.youtube.com/vi/${id}/mqdefault.jpg`
-    : "";
-};
+//   return id
+//     ? `https://img.youtube.com/vi/${id}/mqdefault.jpg`
+//     : "";
+// };
 
 const getImageUrl = (filename: string = "") => {
   return filename

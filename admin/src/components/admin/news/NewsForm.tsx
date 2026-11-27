@@ -2,7 +2,6 @@
 import React, { useState, useEffect, useRef } from "react";
 
 import {
-  Newspaper,
   Save,
   Plus,
   Trash2,

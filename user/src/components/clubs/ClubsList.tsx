@@ -20,12 +20,12 @@ interface Club {
   club_image: string;
 }
 
-const cardColors = [
-  "#204B86",
-  "#00A0E3",
-  "#1685B8",
-  "#315D9A",
-];
+// const cardColors = [
+//   "#204B86",
+//   "#00A0E3",
+//   "#1685B8",
+//   "#315D9A",
+// ];
 
 const ClubsList: React.FC = () => {
   const navigate = useNavigate();
@@ -255,9 +255,9 @@ const ClubsList: React.FC = () => {
             id="clubs-list"
             className="grid scroll-mt-28 grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
           >
-            {currentClubs.map((club, index) => {
-              const ribbonColor =
-                cardColors[index % cardColors.length];
+            {currentClubs.map((club) => {
+              // const ribbonColor =
+              //   cardColors[index % cardColors.length];
 
               return (
                 <div

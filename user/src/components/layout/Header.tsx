@@ -8,10 +8,10 @@ import {
   getMarquee,
 } from "@/services/marqueeApi";
 
-interface NavbarProps {
-  onAboutClick: () => void;
+// interface NavbarProps {
+//   onAboutClick: () => void;
 
-}
+// }
 const Header: React.FC = () => {
 
 
