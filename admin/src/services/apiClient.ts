@@ -1,8 +1,8 @@
 import axios from 'axios';
-
+import { API_BASE_URL } from "@/config/constants";
 // 1. Create a custom instance
 const apiClient = axios.create({
-//   baseURL: 'https://yourdomain.com',
+  baseURL: API_BASE_URL,
   timeout: 10000,
 });
 

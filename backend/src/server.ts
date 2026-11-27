@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import db from "./config/db";
-
+dotenv.config();
 import fileRoutes from "./routes/fileRoutes";
 import classRoutes from "./routes/classRoutes";
 import aboutRoutes from "./routes/aboutRoutes";
@@ -43,7 +43,7 @@ import documentsInformationRoutes from "./routes/documentsInformationRoutes";
 import resultAcademicsRoutes from "./routes/resultAcademicsRoutes";
 import yearResultRoutes from "./routes/yearResultRoutes";
 
-dotenv.config();
+
 
 const app = express();
 
@@ -98,11 +98,8 @@ db.getConnection((err, connection) => {
   connection.release();
 });
 
-app.listen(
-  Number(process.env.PORT),
-  () => {
-    console.log(
-      `Server running on port ${process.env.PORT}`
-    );
-  }
-);
+const PORT = Number(process.env.PORT) || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Backend running at http://localhost:${PORT}`);
+});
