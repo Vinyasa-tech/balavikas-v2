@@ -203,20 +203,19 @@ const dropdownItems: DropdownItem[] = [
 const AdminSidebar: React.FC<AdminSidebarProps> = ({ onClose }) => {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-200 ${
-      isActive
-        ? "bg-[#102A4C] font-medium text-white"
-        : "text-gray-700 hover:bg-[#204B86] hover:text-white dark:text-gray-200"
-    }`;
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-200 ${
+    isActive
+      ? "bg-[#102A4C] font-medium text-white"
+      : "text-white hover:bg-[#204B86] hover:text-white"
+  }`;
 
-  const subLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `block rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${
-      isActive
-        ? "bg-[#102A4C] font-medium text-white"
-        : "text-gray-700 hover:bg-[#204B86] hover:text-white dark:text-gray-300"
-    }`;
-
+const subLinkClass = ({ isActive }: { isActive: boolean }) =>
+  `block rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${
+    isActive
+      ? "bg-[#102A4C] font-medium text-white"
+      : "text-white hover:bg-[#204B86] hover:text-white"
+  }`;
   return (
     <aside className="flex h-full w-full flex-col overflow-hidden bg-gradient-to-r from-[#00A0E3] to-[#204B86] text-gray-900 dark:text-gray-100">
 
@@ -271,20 +270,20 @@ const AdminSidebar: React.FC<AdminSidebarProps> = ({ onClose }) => {
 <button
   type="button"
   onClick={() => setOpenMenu(isOpen ? null : item.label)}
-  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-white transition-colors duration-200 hover:bg-white/10"
+  className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-white transition-colors duration-200 hover:bg-[#204B86]"
 >
   <div className="flex min-w-0 flex-1 items-center gap-3">
-    <Icon className="h-5 w-5 shrink-0" />
+    <Icon className="h-5 w-5 shrink-0 text-white" />
 
-    <span className="min-w-0 flex-1 text-left leading-5">
+    <span className="min-w-0 flex-1 text-left leading-5 text-white">
       {item.label}
     </span>
   </div>
 
   {isOpen ? (
-    <ChevronDown className="h-4 w-4 shrink-0" />
+    <ChevronDown className="h-4 w-4 shrink-0 text-white" />
   ) : (
-    <ChevronRight className="h-4 w-4 shrink-0" />
+    <ChevronRight className="h-4 w-4 shrink-0 text-white" />
   )}
 </button>
 
