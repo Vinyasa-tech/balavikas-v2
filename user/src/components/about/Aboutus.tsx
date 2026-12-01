@@ -155,7 +155,7 @@ export default function AboutUs() {
             <div className="mb-2 flex items-center gap-2">
               <MapPin className="text-[#00A0E3]" size={15} />
               <span className="text-xs uppercase tracking-[0.2em] text-white/80">
-                Hanuman Nagara, Kalladka
+                Vidyanagar, Peraje, Mani
               </span>
             </div>
 

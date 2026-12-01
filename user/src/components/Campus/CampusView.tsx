@@ -93,7 +93,7 @@ const CampusView = () => {
                 <MapPin size={16} />
 
                 <span className="text-[10px] font-semibold uppercase tracking-widest sm:text-xs">
-                  Hanuman Nagara, Kalladka
+                 Vidyanagar, Peraje, Mani 
                 </span>
               </div>
 
