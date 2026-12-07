@@ -350,7 +350,7 @@ useEffect(() => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 px-2">
                 <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-primary text-black text-xs">
+                  <AvatarFallback className="bg-gradient-to-r from-[#00A0E3] to-[#204B86] text-xs text-white">
                     AD
                   </AvatarFallback>
                 </Avatar>
