@@ -311,11 +311,33 @@ const Navbar: React.FC = () => {
             <Menu className="h-6 w-6" />
           </Button>
         </SheetTrigger>
-
-        <SheetContent
-          side="right"
-          className="w-[85%] max-w-[340px] overflow-y-auto border-l border-blue-100 bg-white p-5 text-gray-900"
-        >
+<SheetContent
+  side="right"
+  className="
+    z-[100]
+    w-[85vw]
+    max-w-[340px]
+    overflow-y-auto
+    border-l border-blue-100
+    bg-white
+    p-5
+    text-gray-900
+    [&>button]:absolute
+    [&>button]:right-4
+    [&>button]:top-4
+    [&>button]:rounded-full
+    [&>button]:bg-transparent
+    [&>button]:p-2
+    [&>button]:text-gray-700
+    [&>button]:opacity-100
+    [&>button]:shadow-none
+    [&>button]:hover:bg-gray-100
+    [&>button]:focus:ring-2
+    [&>button]:focus:ring-[#00A0E3]
+    [&>button>svg]:h-5
+    [&>button>svg]:w-5
+  "
+>
           <SheetHeader className="sr-only">
             <SheetTitle>
               Navigation Menu
