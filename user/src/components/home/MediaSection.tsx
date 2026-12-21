@@ -200,7 +200,7 @@ export default function MediaSection() {
 
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-extrabold text-white sm:text-lg">
-                Campus Videos
+              Highlights
               </h3>
 
               <p className="text-xs text-blue-100 sm:text-sm">
@@ -302,7 +302,7 @@ export default function MediaSection() {
 
   <div className="min-w-0 flex-1">
     <h3 className="text-base font-extrabold text-white">
-      Campus Gallery
+      Gallery
     </h3>
 
     <p className="text-xs text-blue-100">

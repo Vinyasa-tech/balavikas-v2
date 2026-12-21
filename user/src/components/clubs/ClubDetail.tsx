@@ -68,16 +68,14 @@ const ClubDetail: React.FC = () => {
     
 
 {/* HERO SECTION */}
-<div className="bg-[#F5F9FF] px-3 py-4 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-
+<div className="bg-[#F5F9FF] px-3 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-6 lg:px-8 lg:pt-4 lg:pb-8">
   <div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-[#D7EAFB] bg-gradient-to-br from-[#142F5C] via-[#204B86] to-[#00A0E3] shadow-lg sm:rounded-3xl">
 
     {/* DECORATIONS */}
     <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full border-[35px] border-white/5 sm:h-80 sm:w-80 sm:border-[45px]" />
     <div className="pointer-events-none absolute -bottom-20 left-1/4 h-48 w-48 rounded-full bg-white/5 blur-2xl" />
 
-    <div className="relative grid items-center gap-6 p-4 sm:gap-9 sm:p-8 md:p-10 lg:grid-cols-2 lg:gap-12 lg:p-12">
-
+   <div className="relative grid items-center gap-6 p-4 sm:gap-9 sm:p-6 md:p-8 lg:grid-cols-2 lg:gap-12 lg:p-10">
       {/* IMAGE - FIRST ON MOBILE */}
       <div className="order-1 min-w-0">
         <div className="group relative mx-auto aspect-[16/10] w-full max-w-[550px] overflow-hidden rounded-xl border-2 border-white/30 shadow-xl sm:aspect-[16/10] sm:rounded-2xl lg:aspect-[4/3]">
@@ -120,15 +118,15 @@ const ClubDetail: React.FC = () => {
           </span>
         </div>
 
-        <h1 className="break-words text-3xl font-extrabold leading-tight text-white sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl">
+        <h1 className="break-words text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-5xl xl:text-4xl">
           {club.club.club_name}
         </h1>
 
         <div className="mx-auto my-5 h-1 w-16 rounded-full bg-[#00A0E3] sm:my-6 sm:w-20 lg:mx-0" />
 
-        <p className="mx-auto max-w-xl text-justify text-sm leading-7 text-blue-50 sm:text-base sm:leading-8 lg:mx-0 lg:text-lg">
-          {club.club.club_short_description}
-        </p>
+      <p className="mx-auto max-w-xl text-justify text-xs leading-6 text-blue-50 sm:text-sm sm:leading-7 lg:mx-0 lg:text-sm">
+  {club.club.club_short_description}
+</p>
 
         {/* FEATURE LABELS */}
         <div className="mt-6 flex flex-wrap justify-center gap-2 sm:mt-8 sm:gap-3 lg:justify-start">
@@ -153,8 +151,7 @@ const ClubDetail: React.FC = () => {
 
 
       {/* MAIN CONTENT */}
-      <div className="mx-auto max-w-7xl space-y-9 px-3 pt-3 pb-8 sm:space-y-12 sm:px-6 sm:py-10 md:py-14 lg:px-8">
-
+    <div className="mx-auto max-w-7xl space-y-9 px-3 pt-0 pb-8 sm:space-y-12 sm:px-6 sm:pt-2 sm:pb-8 md:pt-3 md:pb-10 lg:px-8">
         {/* OVERVIEW SECTION */}
       
 {/* OVERVIEW SECTION */}
@@ -187,8 +184,7 @@ const ClubDetail: React.FC = () => {
       </div>
 
       {/* DECORATIVE LINE */}
-      <div className="mt-4 h-1 w-14 rounded-full bg-gradient-to-r from-[#204B86] to-[#00A0E3] sm:mt-5 lg:mt-6" />
-
+     <div className="mt-2 h-1 w-14 rounded-full bg-gradient-to-r from-[#204B86] to-[#00A0E3] sm:mt-3 lg:mt-4" />
       {/* DESCRIPTION */}
       <p className="mt-3 text-sm leading-6 text-slate-500 sm:mt-4 sm:leading-7 lg:max-w-sm">
         Learn about our club, its purpose, activities and the opportunities it provides to students.

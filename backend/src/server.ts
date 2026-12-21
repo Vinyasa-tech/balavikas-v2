@@ -20,16 +20,15 @@ import sliderRoutes from "./routes/sliderRoutes";
 import clubsCategoryRoutes from "./routes/clubsCategoryRoutes";
 import clubsRoutes from "./routes/clubsRoutes";
 
-
-
 import achievementRoutes from "./routes/achievementRoutes";
 
 import testimonialRoutes from "./routes/testimonialsRoutes";
 
+import governingBodyDepartmentRoutes from "./routes/governingBodyDepartmentRoutes";
 import governingBodyRoutes from "./routes/governingBodyRoutes";
 import founderMessageRoutes from "./routes/founderMessageRoutes";
 import facultyRoutes from "./routes/facultyRoutes";
-
+import trusteeRoutes from "./routes/trusteeRoutes";
 import applicationRoutes from "./routes/applicationRoutes";
 import galleryCategoryRoute from "./routes/galleryCategoryRoutes";
 import galleryImageRoutes from "./routes/galleryImageRoute";
@@ -70,7 +69,9 @@ app.use("/api/clubs-category",clubsCategoryRoutes);
 app.use("/api/clubs", clubsRoutes);
 app.use("/api/achievements",achievementRoutes);
 
+app.use("/api/governing-body-departments",governingBodyDepartmentRoutes);
 app.use("/api/governing-body",governingBodyRoutes);
+app.use("/api/trustees", trusteeRoutes);
 app.use("/api/founder-message",founderMessageRoutes);
 app.use("/api/faculty",facultyRoutes);
 app.use("/api/testimonials", testimonialRoutes);

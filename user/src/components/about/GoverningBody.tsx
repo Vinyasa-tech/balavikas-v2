@@ -1,315 +1,345 @@
+
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { X } from "lucide-react";
-import  { useEffect, useState } from "react";
-import {
-  getGoverningBody,
-} from "@/services/governingBodyApi";
+import { X, Users } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+
+import { getGoverningBody } from "@/services/governingBodyApi";
 import { API_BASE_URL } from "@/config/constants";
+
+interface GoverningMember {
+  id: number;
+  name: string;
+  role: string;
+  content: string;
+  photo: string;
+  department_id: number;
+  department_name: string;
+}
 
 export default function GoverningBodyPage() {
   const [selectedMember, setSelectedMember] =
-    useState<any>(null);
+    useState<GoverningMember | null>(null);
 
-  const [members, setMembers] =
-    useState<any[]>([]);
+  const [members, setMembers] = useState<GoverningMember[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  
+  // ================= FETCH MEMBERS =================
 
-    // ================= PAGINATION =================
-const [currentPage, setCurrentPage] = useState(1);
-
-const [isDesktop, setIsDesktop] = useState(
-  typeof window !== "undefined" ? window.innerWidth >= 1024 : true
-);
-
-// Desktop: 10 cards per page
-// Mobile and tablet: 4 cards per page
-const membersPerPage = isDesktop ? 10 : 4;
-
-const totalPages = Math.ceil(members.length / membersPerPage);
-
-const startIndex = (currentPage - 1) * membersPerPage;
-
-const currentMembers = members.slice(
-  startIndex,
-  startIndex + membersPerPage
-);
-
-const handlePageChange = (page: number) => {
-  if (page >= 1 && page <= totalPages) {
-    setCurrentPage(page);
-
-    setTimeout(() => {
-      document.getElementById("governing-body-members")
-        ?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-    }, 100);
-  }
-};
-
-//Member fetch
-const fetchMembers =
-  async () => {
-
+  const fetchMembers = async () => {
     try {
+      setLoading(true);
 
-      const res =
-        await getGoverningBody();
+      const res = await getGoverningBody();
 
       setMembers(
-        res.data
+        Array.isArray(res.data) ? res.data : []
       );
     } catch (error) {
-      console.log(error);
+      console.error("Failed to fetch governing body members:", error);
+      setMembers([]);
+    } finally {
+      setLoading(false);
     }
   };
-useEffect(() => {
-  fetchMembers();
- 
-}, []);
 
-useEffect(() => {
-  const handleResize = () => {
-    setIsDesktop(window.innerWidth >= 1024);
+  useEffect(() => {
+    fetchMembers();
+  }, []);
+
+  // ================= GROUP MEMBERS BY DEPARTMENT =================
+
+  const departmentGroups = useMemo(() => {
+    const groups = new Map<
+      string,
+      {
+        departmentId: number | string;
+        departmentName: string;
+        members: GoverningMember[];
+      }
+    >();
+
+    members.forEach((member) => {
+      const departmentName =
+        member.department_name?.trim() || "Other Departments";
+
+      const departmentId =
+        member.department_id ?? "other";
+
+      const key = String(departmentId);
+
+      if (!groups.has(key)) {
+        groups.set(key, {
+          departmentId,
+          departmentName,
+          members: [],
+        });
+      }
+
+      groups.get(key)?.members.push(member);
+    });
+
+    return Array.from(groups.values());
+  }, [members]);
+
+  // ================= IMAGE URL =================
+
+  const getImageUrl = (photo: string) => {
+    return photo
+      ? `${API_BASE_URL}/files/${encodeURIComponent(photo)}`
+      : "https://via.placeholder.com/300x300?text=No+Image";
   };
 
-  handleResize();
-
-  window.addEventListener("resize", handleResize);
-
-  return () => {
-    window.removeEventListener("resize", handleResize);
-  };
-}, []);
   return (
-    <div className="min-h-screen px-6 md:px-16 pt-4 pb-12 bg-gradient-to-br from-orange-50 via-white to-orange-100">
-{/* ================= GOVERNING BODY MEMBERS ================= */}
-<motion.div
-  initial={{ opacity: 0, y: 40 }}
-  whileInView={{ opacity: 1, y: 0 }}
-  viewport={{ once: true }}
-  transition={{ duration: 0.6 }}
-  id="governing-body-members"
- className="mt-0 scroll-mt-24">
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-100 px-4 pb-12 pt-4 sm:px-6 md:px-12 lg:px-16">
 
-  {/* Section Heading */}
-  <div className="mb-2 text-center">
-    <span className="mb-2 inline-block rounded-full bg-[#E5F2FF] px-4 py-1.5 text-sm font-semibold text-[#204B86]">
-      Our Team
-    </span>
+      {/* ================= MAIN HEADING ================= */}
 
-    <h2 className="text-2xl font-bold text-[#204B86] sm:text-3xl">
-      Faculty Members
-    </h2>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="mb-10 text-center"
+      >
+        <span className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#E5F2FF] px-4 py-1.5 text-sm font-semibold text-[#204B86]">
+          <Users size={16} />
+          Our Team
+        </span>
 
-    <div className="mx-auto mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#00A0E3] to-[#204B86]" />
+        <h1 className="text-2xl font-bold text-[#204B86] sm:text-3xl md:text-4xl">
+          Faculty Members
+        </h1>
 
-    <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-      Meet our distinguished governing body members who contribute to
-      the growth and development of our institution.
-    </p>
-  </div>
+        <div className="mx-auto mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#00A0E3] to-[#204B86]" />
 
-  {/* Member Cards */}
-  {members.length > 0 ? (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      {currentMembers.map((member, index) => (
-        <motion.div
-          key={member.id ?? index}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.08 }}
-          className="h-full"
-        >
-          <Card className="group relative h-full overflow-hidden rounded-xl border border-[#D7EAFB] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+          Meet our dedicated faculty and governing body members
+          who contribute to the growth and development of our institution.
+        </p>
+      </motion.div>
 
-            {/* Light Blue Wave */}
-            <div className="absolute inset-x-0 top-0 h-[90px] overflow-hidden bg-gradient-to-br from-[#DDF0FF] via-[#C9E8FF] to-[#EAF6FF]">
-              <div className="absolute -right-5 -top-10 h-28 w-28 rounded-full bg-white/60" />
-              <div className="absolute -left-10 top-10 h-20 w-40 rotate-[-15deg] rounded-full bg-white/50" />
-              <div className="absolute -right-8 top-12 h-16 w-32 rotate-[-15deg] rounded-full bg-[#A9D9FA]/40" />
-            </div>
+      {/* ================= DEPARTMENT-WISE MEMBERS ================= */}
 
-           <CardContent className="relative z-10 flex h-full flex-col items-center px-3 pb-0 pt-3 text-center sm:px-4 sm:pb-0">
-              {/* Member Photo */}
-              <div className="relative z-10 -mt-5 mb-2 h-28 w-28 overflow-hidden rounded-full border-[4px] border-white bg-white shadow-lg sm:h-36 sm:w-36">
-                <img
-                  src={
-                    member.photo
-                      ? `${API_BASE_URL}/files/${encodeURIComponent(member.photo)}`
-                      : "https://via.placeholder.com/300x300?text=No+Image"
-                  }
-                  alt={member.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                  onError={(e) => {
-                    e.currentTarget.src =
-                      "https://via.placeholder.com/300x300?text=No+Image";
-                  }}
-                />
+      {loading ? (
+        <div className="py-16 text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#D7EAFB] border-t-[#204B86]" />
+          <p className="mt-4 text-sm text-slate-500">
+            Loading faculty members...
+          </p>
+        </div>
+      ) : departmentGroups.length > 0 ? (
+        <div className="space-y-14">
+
+          {departmentGroups.map((department, departmentIndex) => (
+            <motion.section
+              key={department.departmentId}
+              initial={{ opacity: 0, y: 25 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="scroll-mt-24"
+            >
+
+              {/* Department Heading */}
+
+              <div className="mb-6 flex flex-col items-center justify-center text-center">
+
+               
+
+                <h2 className="text-xl font-bold text-[#204B86] sm:text-2xl md:text-3xl">
+                  {department.departmentName}
+                </h2>
+
+                <div className="mt-3 h-1 w-20 rounded-full bg-gradient-to-r from-[#00A0E3] to-[#204B86]" />
+
               </div>
 
-              {/* Member Name */}
-              <h3 className="flex min-h-9 items-center justify-center text-sm font-bold leading-5 text-[#204B86] sm:text-base">
-                {member.name}
-              </h3>
+              {/* Department Member Cards */}
+<div className="grid grid-cols-2 items-start gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {department.members.map((member, index) => (
+                  <motion.div
+                    key={member.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{
+                      delay: index * 0.06,
+                      duration: 0.4,
+                    }}
+                  className="h-auto"
+                  >
+             <Card className="group relative overflow-hidden rounded-xl border border-[#D7EAFB] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+                      {/* Background Design */}
 
-              {/* Role */}
-              <div className="mt-auto">
-                <span className="inline-flex max-w-full items-center justify-center rounded-full bg-[#E5F2FF] px-3 py-1.5 text-[10px] font-semibold text-[#204B86] sm:text-xs">
-                  {member.role}
-                </span>
-              </div>
-{/* Description */}
-<div className="mt-2 w-full px-1">
-  <p className="truncate whitespace-nowrap text-center text-xs leading-5 text-slate-600">
+                      <div className="absolute inset-x-0 top-0 h-[90px] overflow-hidden bg-gradient-to-br from-[#DDF0FF] via-[#C9E8FF] to-[#EAF6FF]">
+                        <div className="absolute -right-5 -top-10 h-28 w-28 rounded-full bg-white/60" />
+                        <div className="absolute -left-10 top-10 h-20 w-40 rotate-[-15deg] rounded-full bg-white/50" />
+                        <div className="absolute -right-8 top-12 h-16 w-32 rotate-[-15deg] rounded-full bg-[#A9D9FA]/40" />
+                      </div>
+
+                 <CardContent className="relative z-10 flex flex-col items-center px-3 pb-3 pt-3 text-center sm:px-4">
+                        {/* Member Photo */}
+
+                        <div className="relative z-10 -mt-5 mb-3 h-28 w-28 overflow-hidden rounded-full border-[4px] border-white bg-white shadow-lg sm:h-36 sm:w-36">
+                          <img
+                            src={getImageUrl(member.photo)}
+                            alt={member.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                            onError={(e) => {
+                              e.currentTarget.src =
+                                "https://via.placeholder.com/300x300?text=No+Image";
+                            }}
+                          />
+                        </div>
+
+                        {/* Member Name */}
+
+                       <h3 className="flex h-10 items-center justify-center text-sm font-bold leading-5 text-[#204B86] sm:text-base">
+                        
+                          {member.name}
+                        </h3>
+
+                        {/* Role */}
+
+                        <div className="mt-1">
+                          <span className="inline-flex max-w-full items-center justify-center rounded-full bg-[#E5F2FF] px-3 py-1.5 text-[10px] font-semibold text-[#204B86] sm:text-xs">
+                            {member.role}
+                          </span>
+                        </div>
+{/* DESCRIPTION */}
+
+<div className="mt-1 flex min-h-[40px] w-full items-start justify-center px-1">
+  <p className="line-clamp-2 text-center text-xs leading-5 text-slate-600">
     {member.content || "No description available."}
   </p>
 </div>
 
-              <div className="mt-1 h-[3px] w-12 rounded-full bg-gradient-to-r from-[#00A0E3] to-[#204B86]" />
+{/* ACCENT LINE */}
 
-              {/* Read More */}
-              {member.content && (
-            <button
-  type="button"
-  onClick={() => setSelectedMember(member)}
-  className="mt-2 mb-0 text-xs font-semibold leading-none text-[#00A0E3] hover:text-[#204B86] sm:text-sm"
->
-  Read More
-</button>
-              )}
+<div className="mt-2 h-[3px] w-12 shrink-0 rounded-full bg-gradient-to-r from-[#00A0E3] to-[#204B86]" />
 
-            </CardContent>
-          </Card>
-        </motion.div>
-      ))}
-    </div>
-  ) : (
-    <p className="py-10 text-center text-slate-500">
-      No governing body members available.
-    </p>
-  )}
+{/* READ MORE */}
 
-  {/* Pagination */}
-  {totalPages > 1 && (
-    <div className="mt-10 mb-6 flex flex-col items-center justify-center gap-4">
+{member.content && (
+  <button
+    type="button"
+    onClick={() => setSelectedMember(member)}
+    className="mt-2 whitespace-nowrap text-xs font-semibold text-[#00A0E3] transition hover:text-[#204B86] sm:text-sm"
+  >
+    Read More
+  </button>
+)}
 
-      <p className="text-sm text-slate-600">
-        Showing{" "}
-        <span className="font-semibold text-[#204B86]">
-          {startIndex + 1}
-        </span>
-        {" - "}
-        <span className="font-semibold text-[#204B86]">
-          {Math.min(startIndex + membersPerPage, members.length)}
-        </span>
-        {" of "}
-        <span className="font-semibold text-[#204B86]">
-          {members.length}
-        </span>
-        {" members"}
-      </p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
 
-      <div className="flex items-center justify-center gap-2">
-
-        <button
-          type="button"
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="rounded-xl border border-[#C9DFF2] bg-white px-4 py-2 text-sm font-semibold text-[#204B86] shadow-sm transition hover:border-[#00A0E3] hover:bg-[#EAF4FF] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Previous
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
-            <button
-              key={page}
-              type="button"
-              onClick={() => handlePageChange(page)}
-              aria-label={`Page ${page}`}
-              aria-current={currentPage === page ? "page" : undefined}
-              className={`h-9 w-9 rounded-xl text-sm font-semibold shadow-sm transition ${
-                currentPage === page
-                  ? "border border-[#204B86] bg-[#204B86] text-white shadow-md"
-                  : "border border-[#C9DFF2] bg-white text-[#204B86] hover:border-[#00A0E3] hover:bg-[#EAF4FF]"
-              }`}
-            >
-              {page}
-            </button>
+              </div>
+            </motion.section>
           ))}
+
         </div>
+      ) : (
+        <div className="py-16 text-center">
+          <Users
+            size={45}
+            className="mx-auto mb-4 text-slate-300"
+          />
 
-        <button
-          type="button"
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-          className="rounded-xl border border-[#C9DFF2] bg-white px-4 py-2 text-sm font-semibold text-[#204B86] shadow-sm transition hover:border-[#00A0E3] hover:bg-[#EAF4FF] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Next
-        </button>
+          <p className="text-base font-semibold text-slate-500">
+            No faculty members available.
+          </p>
+        </div>
+      )}
 
-      </div>
-    </div>
-  )}
-</motion.div>
+      {/* ================= VISION SECTION ================= */}
 
-      {/* 🌟 Vision Section */}
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mt-20 text-center max-w-3xl mx-auto"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6 }}
+        className="mx-auto mt-20 max-w-3xl text-center"
       >
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">
+        <h2 className="mb-4 text-2xl font-bold text-gray-800">
           Vision & Leadership
         </h2>
-        <p className="text-gray-600">
-          Our governing body ensures continuous innovation, strong academic
-          foundations, and a future-ready environment for students to thrive.
+
+        <p className="leading-7 text-gray-600">
+          Our governing body ensures continuous innovation,
+          strong academic foundations, and a future-ready
+          environment for students to thrive.
         </p>
       </motion.div>
 
-{selectedMember && (
-  <div className="fixed inset-0 z-[999] bg-black/50 flex items-center justify-center px-4">
-    <div className="relative bg-white rounded-3xl p-5 max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
-      <button
-        onClick={() => setSelectedMember(null)}
-        className="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[#E5F2FF] text-[#204B86] transition hover:bg-[#204B86] hover:text-white"    >
-        <X size={20} />
-      </button>
+      {/* ================= MEMBER DETAILS POPUP ================= */}
 
-    <img
-  src={`${API_BASE_URL}/files/${encodeURIComponent(
-    selectedMember.photo
-  )}`}
-  alt={selectedMember.name}
-  className="w-full h-[300px] rounded-2xl object-cover"
-  onError={(e) => {
-    e.currentTarget.src =
-      "https://via.placeholder.com/600x400?text=No+Image";
-  }}
-/>
+      {selectedMember && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 px-4 py-6 backdrop-blur-sm"
+          onClick={() => setSelectedMember(null)}
+        >
+          <div
+            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+            onClick={(e) => e.stopPropagation()}
+          >
 
-      <h2 className="text-2xl text-[#204B86] font-bold text-center mt-4">
-        {selectedMember.name}
-      </h2>
+            {/* Close Button */}
 
-    <p className="text-center text-[#204B86] font-semibold mt-2">
-  {selectedMember.role}
-</p>
+            <button
+              type="button"
+              onClick={() => setSelectedMember(null)}
+              aria-label="Close member details"
+              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#E5F2FF] text-[#204B86] transition hover:bg-[#204B86] hover:text-white"
+            >
+              <X size={20} />
+            </button>
 
-      <p className="text-gray-600 leading-7 text-justify mt-4">
-        {selectedMember.content}
-      </p>
-    </div>
-  </div>
-)}
+            {/* Member Image */}
+
+            <div className="mx-auto mt-5 h-[220px] w-[220px] overflow-hidden rounded-2xl border-4 border-[#E5F2FF] bg-white shadow-md sm:h-[270px] sm:w-[270px]">
+              <img
+                src={getImageUrl(selectedMember.photo)}
+                alt={selectedMember.name}
+                className="h-full w-full object-cover object-top"
+                onError={(e) => {
+                  e.currentTarget.src =
+                    "https://via.placeholder.com/600x400?text=No+Image";
+                }}
+              />
+            </div>
+
+            {/* Member Details */}
+
+            <h2 className="mt-5 text-center text-2xl font-bold text-[#204B86]">
+              {selectedMember.name}
+            </h2>
+
+            <p className="mt-2 text-center font-semibold text-[#00A0E3]">
+              {selectedMember.role}
+            </p>
+
+            {/* Department */}
+
+            <p className="mt-2 text-center text-sm font-medium text-slate-500">
+              {selectedMember.department_name}
+            </p>
+
+            {/* Description */}
+
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <p className="text-justify text-sm leading-7 text-gray-600 sm:text-base">
+                {selectedMember.content}
+              </p>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
-

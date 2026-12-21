@@ -15,7 +15,7 @@ import {
   Quote,
   Clapperboard,
   ClipboardList,
- 
+  Building2,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -161,21 +161,28 @@ const dropdownItems: DropdownItem[] = [
       },
     ],
   },
-  {
-    label: "Governing Body",
-    icon: Image,
-    links: [
-      {
-        label: "Governing Body Form",
-        path: "/governing-body",
-      },
-    
-      {
-        label: "Faculty Member",
-        path: "/faculty-member",
-      },
-    ],
-  },
+{
+  label: "Governing Body",
+  icon: Building2,
+  links: [
+    {
+      label: "Governing Body Form",
+      path: "/governing-body",
+    },
+    {
+      label: "Department",
+      path: "/governing-body-department",
+    },
+    {
+      label: "Faculty Member",
+      path: "/faculty-member",
+    },
+    {
+      label: "Managing Trustee",
+      path: "/trustee",
+    },
+  ],
+},
   {
     label: "Mandatory Public Disclosure",
     icon: ClipboardList,

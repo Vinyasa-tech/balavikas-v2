@@ -38,6 +38,7 @@ const NewsForm = () => {
     description: "",
     date: "",
     bannerImage: null as File | null,
+    videoUrl: "",
     paragraphs: [""],
   });
 
@@ -188,6 +189,7 @@ const NewsForm = () => {
       description: "",
       date: "",
       bannerImage: null,
+      videoUrl: "",
       paragraphs: [""],
     });
 
@@ -228,6 +230,7 @@ const NewsForm = () => {
       data.append("category", formData.category);
       data.append("description", formData.description);
       data.append("date", formData.date);
+      data.append("videoUrl", formData.videoUrl.trim());
 
       data.append(
         "paragraphs",
@@ -277,6 +280,7 @@ const NewsForm = () => {
         ? new Date(item.news_date).toISOString().split("T")[0]
         : item.date || "",
       bannerImage: null,
+      videoUrl: item.video_url || "",
       paragraphs:
         Array.isArray(item.paragraphs) && item.paragraphs.length
           ? item.paragraphs
@@ -499,6 +503,33 @@ const NewsForm = () => {
                   />
                 </div>
 
+                {/* EVENT VIDEO URL */}
+                <div className="md:col-span-2">
+                  <label className="mb-2 block text-sm font-semibold text-[#204B86]">
+                    Event Video URL
+                    <span className="ml-2 text-xs font-normal text-slate-400">
+                      (Optional)
+                    </span>
+                  </label>
+
+                  <Input
+                    type="url"
+                    placeholder="https://www.youtube.com/watch?v=..."
+                    value={formData.videoUrl}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        videoUrl: e.target.value,
+                      })
+                    }
+                    className="h-11 rounded-lg border-[#D7EAFB] focus-visible:border-[#00A0E3] focus-visible:ring-[#00A0E3]/20"
+                  />
+
+                  <p className="mt-2 text-xs text-slate-500">
+                    Paste a YouTube link or a direct MP4 video URL. Leave empty if this news has no video.
+                  </p>
+                </div>
+
                 {/* BANNER IMAGE */}
                 <div className="md:col-span-2">
                   <label className="mb-2 block text-sm font-semibold text-[#204B86]">
@@ -669,6 +700,10 @@ const NewsForm = () => {
                   </th>
 
                   <th className="px-5 py-4 text-left text-xs font-bold text-[#204B86]">
+                    VIDEO
+                  </th>
+
+                  <th className="px-5 py-4 text-left text-xs font-bold text-[#204B86]">
                     DATE
                   </th>
 
@@ -688,7 +723,7 @@ const NewsForm = () => {
                 {newsList.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="py-12 text-center text-sm text-slate-500"
                     >
                       No News Available
@@ -727,6 +762,18 @@ const NewsForm = () => {
                         <span className="inline-flex rounded-full border border-[#00A0E3]/20 bg-[#EAF4FF] px-3 py-1 text-xs font-medium text-[#204B86]">
                           {item.category}
                         </span>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        {item.video_url ? (
+                          <span className="inline-flex rounded-full border border-[#00A0E3]/20 bg-[#EAF4FF] px-3 py-1 text-xs font-medium text-[#204B86]">
+                            Added
+                          </span>
+                        ) : (
+                          <span className="text-xs text-slate-400">
+                            No Video
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-5 py-4 text-sm text-slate-600">

@@ -19,7 +19,6 @@ interface Props {
   onSelect: (item: NewsItem) => void;
 }
 
-
 const NewsList = ({ news, onSelect }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(15);
@@ -53,9 +52,11 @@ const NewsList = ({ news, onSelect }: Props) => {
   const currentNews = news.slice(startIndex, startIndex + itemsPerPage);
 
   return (
-    <div className="w-full min-w-0">
+<div className="m-0 w-full min-w-0 max-w-none px-3 sm:px-4 lg:px-5">
+
       {/* NEWS GRID */}
       <div className="grid w-full min-w-0 grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+
         {currentNews.map((item) => (
           <motion.div
             key={item.id}
@@ -103,26 +104,28 @@ const NewsList = ({ news, onSelect }: Props) => {
               </div>
 
               {/* CONTENT */}
-           <CardContent className="!m-0 flex min-w-0 flex-1 flex-col !bg-white !px-2.5 !pt-0 !pb-3 sm:!px-3 sm:!pt-0">
-                {/* TITLE */}
-<h2 className="!m-0 !mt-0 !pt-0 line-clamp-2 break-words text-[12px] font-bold leading-[17px] text-[#14284B] sm:text-sm sm:leading-5">
-  {item.title}
-</h2>
+              <CardContent className="!m-0 flex min-w-0 flex-1 flex-col !bg-white !px-2.5 !pt-0 !pb-3 sm:!px-3 sm:!pt-0">
 
-{/* DESCRIPTION */}
-<p className="!mt-1 line-clamp-2 break-words text-[10px] leading-[15px] text-slate-600 sm:text-xs sm:leading-5">
-  {item.description}
-</p>
+                <h2 className="!m-0 !mt-0 !pt-0 line-clamp-2 break-words text-[12px] font-bold leading-[17px] text-[#14284B] sm:text-sm sm:leading-5">
+                  {item.title}
+                </h2>
+
+                <p className="!mt-1 line-clamp-2 break-words text-[10px] leading-[15px] text-slate-600 sm:text-xs sm:leading-5">
+                  {item.description}
+                </p>
+
                 {/* FOOTER */}
                 <div className="mt-auto flex items-center justify-end pt-3 text-[10px] sm:text-[11px]">
                   <span className="font-semibold text-[#204B86] transition-colors hover:text-[#00A0E3]">
                     Read More →
                   </span>
                 </div>
+
               </CardContent>
             </Card>
           </motion.div>
         ))}
+
       </div>
 
       {/* EMPTY STATE */}
@@ -135,7 +138,7 @@ const NewsList = ({ news, onSelect }: Props) => {
       {/* PAGINATION */}
       {totalPages > 1 && (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 sm:mt-8 sm:gap-2">
-          {/* PREVIOUS */}
+
           <button
             onClick={() => {
               setCurrentPage((p) => Math.max(p - 1, 1));
@@ -147,7 +150,6 @@ const NewsList = ({ news, onSelect }: Props) => {
             Previous
           </button>
 
-          {/* PAGE NUMBERS */}
           {Array.from({ length: totalPages }).map((_, index) => (
             <button
               key={index}
@@ -165,7 +167,6 @@ const NewsList = ({ news, onSelect }: Props) => {
             </button>
           ))}
 
-          {/* NEXT */}
           <button
             onClick={() => {
               setCurrentPage((p) => Math.min(p + 1, totalPages));
@@ -176,8 +177,10 @@ const NewsList = ({ news, onSelect }: Props) => {
           >
             Next
           </button>
+
         </div>
       )}
+
     </div>
   );
 };

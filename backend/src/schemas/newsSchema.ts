@@ -14,6 +14,11 @@ export const validateNews = (data: any) => {
 
     paragraphs: Joi.any().required(),
 
+    videoUrl: Joi.string()
+      .allow("")
+      .allow(null)
+      .optional(),
+
     oldBanner: Joi.string()
       .allow("")
       .optional(),

@@ -85,8 +85,15 @@ const News: React.FC = () => {
           (item) => item.category === selectedCategory
         );
 
-  return (
-    <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 mt-8">
+  
+    return (
+<div
+  className={
+    selectedNews
+      ? "w-full min-w-0 px-3 sm:px-4 lg:px-5"
+      : "m-0 w-full min-w-0 max-w-none px-3 sm:px-4 lg:px-5"
+  }
+>
 
       {!selectedNews && (
         <>

@@ -5,16 +5,19 @@ import { useLocation } from "react-router-dom";
 import AboutUs from "@/components/about/Aboutus";
 import GoverningBodyPage from "@/components/about/GoverningBody";
 import AchieversDetails from "@/components/about/AchieversDetails";
+import ManagingTrustee from "@/components/about/ManagingTrustee";
 
 type AboutSection =
   | "about-us"
   | "achievements"
-  | "governing-body";
+  | "governing-body"
+  | "managing-trustee";
 
 const SECTION_COMPONENTS: Record<AboutSection, ReactNode> = {
   "about-us": <AboutUs />,
   achievements: <AchieversDetails />,
   "governing-body": <GoverningBodyPage />,
+  "managing-trustee": <ManagingTrustee />,
 };
 
 function slugify(label: string) {

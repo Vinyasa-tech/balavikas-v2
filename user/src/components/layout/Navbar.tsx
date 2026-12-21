@@ -56,15 +56,16 @@ const Navbar: React.FC = () => {
       name: "Home",
       path: "/",
     },
-    {
-      name: "About",
-      path: "/about",
-      dropdown: [
-        "About Us",
-        "Achievements",
-        " Faculties",
-      ],
-    },
+  {
+  name: "About",
+  path: "/about",
+  dropdown: [
+    "About Us",
+    "Achievements",
+    "Faculties",
+    "Managing Trustee",
+  ],
+},
     {
       name: "Admissions",
       path: "/admissions",
@@ -142,19 +143,23 @@ const Navbar: React.FC = () => {
       return sub.key === "clubsPage" ? "/clubs" : "/campus";
     }
 
-    if (itemName === "About") {
-      if (sub === "About Us") return "/about";
+   if (itemName === "About") {
+  if (sub === "About Us") return "/about";
 
-      if (sub === "Achievements") {
-        return "/about#achievements";
-      }
+  if (sub === "Achievements") {
+    return "/about#achievements";
+  }
 
-      if (sub === " Faculties") {
-        return "/about#governing-body";
-      }
+  if (sub === "Faculties") {
+    return "/about#governing-body";
+  }
 
-      return "/about";
-    }
+  if (sub === "Managing Trustee") {
+    return "/about#managing-trustee";
+  }
+
+  return "/about";
+}
 
     if (itemName === "Admissions") {
       if (sub === "Application Form") {

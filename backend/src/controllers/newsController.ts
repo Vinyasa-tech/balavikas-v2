@@ -62,6 +62,7 @@ bannerImage = fileName;
   .toISOString()
   .split("T")[0],
       bannerImage,
+      videoUrl: req.body.videoUrl?.trim() || null,
     };
 
     saveNewsModel(
@@ -399,6 +400,7 @@ export const updateNews = async (
   .toISOString()
   .split("T")[0],
         bannerImage,
+        videoUrl: req.body.videoUrl?.trim() || null,
       },
       (err: any) => {
 

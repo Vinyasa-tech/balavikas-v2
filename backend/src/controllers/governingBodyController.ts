@@ -1,3 +1,4 @@
+
 import {
   saveGoverningBodyModel,
   getGoverningBodyModel,
@@ -28,6 +29,12 @@ export const saveGoverningBody = async (
       });
     }
 
+    if (!req.body.department_id) {
+      return res.status(400).json({
+        message: "Department is required",
+      });
+    }
+
     const fileName =
       Date.now() + "-" + file.originalname;
 
@@ -45,7 +52,8 @@ export const saveGoverningBody = async (
         name: req.body.name,
         role: req.body.role,
         content: req.body.content,
-        photo: fileName, // Store only the key
+        department_id: Number(req.body.department_id),
+        photo: fileName,
       },
       (err: any) => {
         if (err) {
@@ -53,10 +61,11 @@ export const saveGoverningBody = async (
         }
 
         res.json({
-          message: "Member Saved",
+          message: "Member Saved Successfully",
         });
       }
     );
+
   } catch (error) {
     console.log(error);
 
@@ -72,15 +81,19 @@ export const getGoverningBody = (
   _req: any,
   res: any
 ) => {
+
   getGoverningBodyModel(
     (err: any, result: any) => {
+
       if (err) {
         return res.status(500).json(err);
       }
 
       res.json(result);
+
     }
   );
+
 };
 
 // ================= UPDATE MEMBER =================
@@ -90,9 +103,17 @@ export const updateGoverningBody = async (
   res: any
 ) => {
   try {
+
+    if (!req.body.department_id) {
+      return res.status(400).json({
+        message: "Department is required",
+      });
+    }
+
     let photoKey = req.body.oldPhoto || "";
 
     if (req.file) {
+
       const fileName =
         Date.now() + "-" + req.file.originalname;
 
@@ -131,18 +152,22 @@ export const updateGoverningBody = async (
         name: req.body.name,
         role: req.body.role,
         content: req.body.content,
+        department_id: Number(req.body.department_id),
         photo: photoKey,
       },
       (err: any) => {
+
         if (err) {
           return res.status(500).json(err);
         }
 
         res.json({
-          message: "Member Updated",
+          message: "Member Updated Successfully",
         });
+
       }
     );
+
   } catch (error) {
     console.log(error);
 
@@ -159,11 +184,13 @@ export const deleteGoverningBody = async (
   res: any
 ) => {
   try {
+
     const id = req.params.id;
 
     getGoverningBodyByIdModel(
       id,
       async (err: any, member: any) => {
+
         if (err) {
           return res.status(500).json(err);
         }
@@ -194,17 +221,21 @@ export const deleteGoverningBody = async (
         deleteGoverningBodyModel(
           id,
           (err: any) => {
+
             if (err) {
               return res.status(500).json(err);
             }
 
             res.json({
-              message: "Member Deleted",
+              message: "Member Deleted Successfully",
             });
+
           }
         );
+
       }
     );
+
   } catch (error) {
     console.log(error);
 

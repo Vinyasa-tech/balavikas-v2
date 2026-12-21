@@ -12,7 +12,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 import React, {useState,useRef,useEffect,} from "react";
-
+import {
+  getGoverningBodyDepartment,
+} from "@/services/governingBodyDepartmentApi";
 import {getGoverningBody,saveGoverningBody,updateGoverningBody,deleteGoverningBody,} from "@/services/governingBodyApi";
 import imageCompression from "browser-image-compression"; 
 import { API_BASE_URL } from "@/config/constants";
@@ -26,12 +28,15 @@ const GoverningBodyForm = () => {
   const [photoPreview, setPhotoPreview] =
     useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    role: "",
-    content: "",
-    photo: null as File | null,
-  });
+const [departments, setDepartments] = useState<any[]>([]);
+
+const [formData, setFormData] = useState({
+  name: "",
+  role: "",
+  content: "",
+  departmentId: "",
+  photo: null as File | null,
+});
 
   const [members, setMembers] =
   useState<any[]>([]);
@@ -64,7 +69,17 @@ useEffect(() => {
 const [oldPhoto, setOldPhoto] =
   useState("");
 
+const fetchDepartments = async () => {
+  try {
+    const res = await getGoverningBodyDepartment();
 
+    setDepartments(
+      Array.isArray(res.data) ? res.data : []
+    );
+  } catch (error) {
+    console.log("Department Fetch Error:", error);
+  }
+};
   //Backend connection
 
   const fetchMembers =
@@ -86,11 +101,9 @@ const [oldPhoto, setOldPhoto] =
     }
 
   };
-
 useEffect(() => {
-
   fetchMembers();
-
+  fetchDepartments();
 }, []);
 
 const handleSubmit =
@@ -99,7 +112,30 @@ const handleSubmit =
   ) => {
 
     e.preventDefault();
+if (!formData.name.trim()) {
+  alert("Please enter member name");
+  return;
+}
 
+if (!formData.departmentId) {
+  alert("Please select a department");
+  return;
+}
+
+if (!formData.role.trim()) {
+  alert("Please enter role");
+  return;
+}
+
+if (!formData.content.trim()) {
+  alert("Please enter content");
+  return;
+}
+
+if (!editingId && !formData.photo) {
+  alert("Please upload a member photo");
+  return;
+}
     try {
 
       const data =
@@ -109,6 +145,7 @@ const handleSubmit =
         "name",
         formData.name
       );
+      data.append("department_id", formData.departmentId);
 
       data.append(
         "role",
@@ -174,12 +211,13 @@ setCurrentPage(1);
         null
       );
 
-      setFormData({
-        name: "",
-        role: "",
-        content: "",
-        photo: null,
-      });
+    setFormData({
+  name: "",
+  role: "",
+  content: "",
+  departmentId: "",
+  photo: null,
+});
 
     } catch(error) {
 
@@ -383,7 +421,34 @@ const handlePhotoChange = async (
                     })
                   }
                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-[#00A0E3] focus:ring-2 focus:ring-[#00A0E3]/10"  />
+<div>
+  <label className="mb-2 block text-sm font-medium text-[#204B86]">
+    Department
+  </label>
 
+  <select
+    value={formData.departmentId}
+    onChange={(e) =>
+      setFormData({
+        ...formData,
+        departmentId: e.target.value,
+      })
+    }
+    required
+    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-slate-800 outline-none transition-all focus:border-[#00A0E3] focus:ring-2 focus:ring-[#00A0E3]/10"
+  >
+    <option value="">Select Department</option>
+
+    {departments.map((department: any) => (
+      <option
+        key={department.id}
+        value={department.id}
+      >
+        {department.department_name}
+      </option>
+    ))}
+  </select>
+</div>
                 <Input
                   placeholder="Role / Designation"
                   value={formData.role}
@@ -442,8 +507,7 @@ const handlePhotoChange = async (
 
           <div className="overflow-x-auto">
 
-            <table className="w-full min-w-[1000px]">
-
+      <table className="w-full min-w-[1150px]">
               <thead>
 
                <tr className="border-b bg-[#F0F8FF]">
@@ -455,7 +519,9 @@ const handlePhotoChange = async (
                   <th className="px-6 py-4 text-left font-semibold">
                     NAME
                   </th>
-
+   <th className="px-6 py-4 text-left font-semibold">
+      DEPARTMENT
+    </th>
                   <th className="px-6 py-4 text-left font-semibold">
                     ROLE
                   </th>
@@ -499,7 +565,12 @@ const handlePhotoChange = async (
   <td className="px-6 py-4">
     {item.name}
   </td>
-
+{/* Department */}
+<td className="px-6 py-4">
+  <span className="inline-flex rounded-full bg-[#EAF4FF] px-3 py-1 text-sm font-medium text-[#204B86]">
+    {item.department_name || "Not Assigned"}
+  </span>
+</td>
   <td className="px-6 py-4">
     {item.role}
   </td>
@@ -518,13 +589,15 @@ const handlePhotoChange = async (
        className="border-[#00A0E3]/40 text-[#204B86] hover:bg-[#EAF4FF] hover:text-[#00A0E3]"
         onClick={() => {
 
-          setFormData({
-            name: item.name,
-            role: item.role,
-            content: item.content,
-            photo: null,
-          });
-
+       setFormData({
+  name: item.name,
+  role: item.role,
+  content: item.content,
+  departmentId: item.department_id
+    ? String(item.department_id)
+    : "",
+  photo: null,
+});
          setPhotoPreview(`${API_BASE_URL}/files/${encodeURIComponent(item.photo)}`
 );
 
