@@ -78,7 +78,7 @@ const NewsDetails = ({
 
   const [storedNews, setStoredNews] = useState<any>(news);
 
-  const [videoLoading, setVideoLoading] = useState(false);
+  const [, setVideoLoading] = useState(false);
 
   // ================= FETCH STORED NEWS =================
 

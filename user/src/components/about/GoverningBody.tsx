@@ -130,7 +130,7 @@ export default function GoverningBodyPage() {
       ) : departmentGroups.length > 0 ? (
         <div className="space-y-14">
 
-          {departmentGroups.map((department, departmentIndex) => (
+          {departmentGroups.map((department, ) => (
             <motion.section
               key={department.departmentId}
               initial={{ opacity: 0, y: 25 }}
