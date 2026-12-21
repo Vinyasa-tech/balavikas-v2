@@ -59,12 +59,12 @@ const Navbar: React.FC = () => {
   {
   name: "About",
   path: "/about",
-  dropdown: [
-    "About Us",
-    "Achievements",
-    "Faculties",
-    "Managing Trustee",
-  ],
+dropdown: [
+  "About Us",
+  "Achievements",
+  "Academic Members",
+  "Managing Trustee",
+],
 },
     {
       name: "Admissions",
@@ -150,9 +150,9 @@ const Navbar: React.FC = () => {
     return "/about#achievements";
   }
 
-  if (sub === "Faculties") {
-    return "/about#governing-body";
-  }
+if (sub === "Academic Members") {
+  return "/about#governing-body";
+}
 
   if (sub === "Managing Trustee") {
     return "/about#managing-trustee";
