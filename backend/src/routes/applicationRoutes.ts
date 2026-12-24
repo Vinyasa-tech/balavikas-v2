@@ -9,6 +9,7 @@ import {
   getMonthlyApplications,
   getCourseWiseStats,
   getRecentApplications,
+  deleteApplication,
 } from "../controllers/applicationController";
 
 import authMiddleware from "../middleware/authMiddleware";
@@ -21,6 +22,7 @@ router.post("/", saveApplication);
 // Protect administrative application endpoints
 router.use(authMiddleware);
 
+router.delete("/:id", deleteApplication);
 router.get("/", getApplications);
 
 router.put("/status/:id", updateApplicationStatus);

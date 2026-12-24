@@ -9,6 +9,7 @@ import {
   getMonthlyApplicationsModel,
   getRecentApplicationsModel,
   getCourseWiseStatsModel,
+  deleteApplicationModel,
 } from "../models/applicationModel";
 
 import { validateApplication } from "../schemas/applicationSchema";
@@ -185,4 +186,54 @@ export const getRecentApplications = (
 
     return res.json(result);
   });
+};
+
+// ================= DELETE APPLICATION =================
+
+export const deleteApplication = (
+  req: Request,
+  res: Response
+) => {
+  const paramId = req.params.id;
+
+  // Validate ID type
+  if (typeof paramId !== "string") {
+    return res.status(400).json({
+      message: "Invalid application ID",
+    });
+  }
+
+  const id: string = paramId;
+
+  // Validate ID format
+  if (!/^[1-9]\d*$/.test(id)) {
+    return res.status(400).json({
+      message: "Invalid application ID",
+    });
+  }
+
+  deleteApplicationModel(
+    id,
+    (err: any, result: any) => {
+      if (err) {
+        console.error("DELETE APPLICATION ERROR:", err);
+
+        return res.status(500).json({
+          message: "Failed to delete application",
+        });
+      }
+
+      if (result.affectedRows === 0) {
+        return res.status(404).json({
+          message: "Application not found",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Application deleted successfully",
+        id: Number(id),
+      });
+    }
+  );
 };

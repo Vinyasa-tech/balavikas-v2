@@ -140,3 +140,17 @@ export const getRecentApplicationsModel = (callback: any) => {
 
   db.query(query, callback);
 };
+
+// ================= DELETE APPLICATION =================
+
+export const deleteApplicationModel = (
+  id: string,
+  callback: any
+) => {
+  const query = `
+    DELETE FROM applications
+    WHERE id = ?
+  `;
+
+  db.query(query, [id], callback);
+};

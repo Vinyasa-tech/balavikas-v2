@@ -1,14 +1,16 @@
+
 import React, { useEffect, useState } from "react";
 import {
   Eye,
   Download,
+  Trash2,
 } from "lucide-react";
+
 import Pagination from "@/components/admin/pagination/Pagination";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 /* ================= TYPES ================= */
-
 
 export interface Applicant {
   id: number;
@@ -40,6 +42,7 @@ interface Props {
   applicants: Applicant[];
   selectedApplicant: Applicant | null;
   onViewDetails: (applicant: Applicant) => void;
+  onDelete: (id: number) => void;
 }
 
 /* ================= COMPONENT ================= */
@@ -47,6 +50,7 @@ interface Props {
 const ApplicationTable: React.FC<Props> = ({
   applicants,
   onViewDetails,
+  onDelete,
 }) => {
   /* ================= PAGINATION ================= */
 
@@ -72,160 +76,186 @@ const ApplicationTable: React.FC<Props> = ({
 
   /* ================= RESET PAGE ================= */
 
-useEffect(() => {
-  if (currentPage > totalPages) {
-    setCurrentPage(Math.max(1, totalPages));
-  }
-}, [currentPage, totalPages]);
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(Math.max(1, totalPages));
+    }
+  }, [currentPage, totalPages]);
+
+  /* ================= DELETE APPLICATION ================= */
+
+  const handleDelete = (applicant: Applicant) => {
+    const confirmDelete = window.confirm(
+      `Are you sure you want to permanently delete application ${applicant.applicationNo}?`
+    );
+
+    if (confirmDelete) {
+      onDelete(applicant.id);
+    }
+  };
+
   /* ================= PDF DOWNLOAD ================= */
 
- 
-const downloadPDF = (applicant: Applicant) => {
-  const win = window.open("", "_blank");
+  const downloadPDF = (applicant: Applicant) => {
+    const win = window.open("", "_blank");
 
-  if (!win) {
-    alert("Please allow pop-ups to download the application.");
-    return;
+    if (!win) {
+      alert("Please allow pop-ups to download the application.");
+      return;
+    }
+
+    // Escape values before inserting them into HTML.
+    const escapeHtml = (value: unknown): string =>
+      String(value ?? "-").replace(/[&<>"']/g, (char) => {
+        const entities: Record<string, string> = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        };
+
+        return entities[char];
+      });
+
+    const rows = (items: [string, unknown][]) =>
+      items
+        .map(
+          ([label, value]) => `
+            <tr>
+              <td>${escapeHtml(label)}</td>
+              <td>${escapeHtml(value)}</td>
+            </tr>
+          `
+        )
+        .join("");
+
+    win.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>${escapeHtml(applicant.applicationNo)}</title>
+
+          <style>
+           body {
+  font-family: Arial, sans-serif;
+  padding: 30px;
+  color: #333;
+}
+
+h1 {
+  text-align: center;
+  color: #1D4785;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+h2 {
+  margin-top: 25px;
+  color: #1D4785;
+  border-bottom: 2px solid #1D4785;
+  padding-bottom: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+td {
+  border: 1px solid #d1ddeb;
+  padding: 10px;
+}
+
+td:first-child {
+  width: 35%;
+  font-weight: bold;
+  background: #EEF3FA;
+  color: #1D4785;
+}
+
+@media print {
+  body {
+    padding: 10px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+}
+          </style>
+        </head>
 
-  // Escape values before inserting them into HTML.
-  const escapeHtml = (value: unknown): string =>
-    String(value ?? "-").replace(/[&<>"']/g, (char) => {
-      const entities: Record<string, string> = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      };
+        <body>
+          <h1>Balavikas English Medium School</h1>
 
-      return entities[char];
-    });
+          <p style="text-align:center">
+            Admission Application Form
+          </p>
 
-  const rows = (
-    items: [string, unknown][]
-  ) =>
-    items
-      .map(
-        ([label, value]) => `
-          <tr>
-            <td>${escapeHtml(label)}</td>
-            <td>${escapeHtml(value)}</td>
-          </tr>
-        `
-      )
-      .join("");
+          <h2>Application Details</h2>
 
-  win.document.write(`
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <title>${escapeHtml(applicant.applicationNo)}</title>
-        <style>
-          body {
-            font-family: Arial, sans-serif;
-            padding: 30px;
-            color: #333;
-          }
+          <table>
+            ${rows([
+              ["Application Number", applicant.applicationNo],
+              [
+                "Submitted Date",
+                applicant.submittedDate
+                  ? new Date(applicant.submittedDate).toLocaleString()
+                  : "-",
+              ],
+              ["Admission Class", applicant.applicationFor],
+              ["Status", applicant.status],
+            ])}
+          </table>
 
-          h1 {
-            text-align: center;
-            color: #ea580c;
-          }
+          <h2>Student Details</h2>
 
-          h2 {
-            margin-top: 25px;
-            color: #ea580c;
-            border-bottom: 2px solid #ea580c;
-            padding-bottom: 6px;
-          }
+          <table>
+            ${rows([
+              ["Student Name", applicant.fullName],
+              ["Date of Birth", applicant.dob],
+              ["Gender", applicant.gender],
+              ["Blood Group", applicant.bloodGroup],
+              ["Mother Tongue", applicant.motherTongue],
+              ["Contact Number", applicant.phone],
+              ["Alternate Phone", applicant.alternatePhone],
+              ["Father's Name", applicant.fatherName],
+              ["Mother's Name", applicant.motherName],
+              ["Guardian's Name", applicant.guardianName],
+            ])}
+          </table>
 
-          table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-          }
+          <h2>Previous School Details</h2>
 
-          td {
-            border: 1px solid #ddd;
-            padding: 10px;
-          }
+          <table>
+            ${rows([
+              ["School Affiliation", applicant.previousSchoolAffiliation],
+              ["Previous School", applicant.previousSchoolName],
+              ["SATS Number", applicant.satsNumber],
+            ])}
+          </table>
 
-          td:first-child {
-            width: 35%;
-            font-weight: bold;
-            background: #f8fafc;
-          }
+          <h2>Facilities</h2>
 
-          @media print {
-            body { padding: 10px; }
-          }
-        </style>
-      </head>
-      <body>
-        <h1>Balavikas English Medium School</h1>
-        <p style="text-align:center">
-          Admission Application Form
-        </p>
+          <table>
+            ${rows([
+              ["Hostel Facility", applicant.hostelFacility],
+              ["School Bus Facility", applicant.schoolBusFacility],
+              ["KSRTC Bus Pass", applicant.ksrtcBusPass],
+            ])}
+          </table>
 
-        <h2>Application Details</h2>
-        <table>
-          ${rows([
-            ["Application Number", applicant.applicationNo],
-            ["Submitted Date", applicant.submittedDate
-              ? new Date(applicant.submittedDate).toLocaleString()
-              : "-"],
-            ["Admission Class", applicant.applicationFor],
-            ["Status", applicant.status],
-          ])}
-        </table>
+          <script>
+            window.onload = function () {
+              window.print();
+            };
+          </script>
+        </body>
+      </html>
+    `);
 
-        <h2>Student Details</h2>
-        <table>
-          ${rows([
-            ["Student Name", applicant.fullName],
-            ["Date of Birth", applicant.dob],
-            ["Gender", applicant.gender],
-            ["Blood Group", applicant.bloodGroup],
-            ["Mother Tongue", applicant.motherTongue],
-            ["Contact Number", applicant.phone],
-            ["Alternate Phone", applicant.alternatePhone],
-            ["Father's Name", applicant.fatherName],
-            ["Mother's Name", applicant.motherName],
-            ["Guardian's Name", applicant.guardianName],
-          ])}
-        </table>
-
-        <h2>Previous School Details</h2>
-        <table>
-          ${rows([
-            ["School Affiliation", applicant.previousSchoolAffiliation],
-            ["Previous School", applicant.previousSchoolName],
-            ["SATS Number", applicant.satsNumber],
-          ])}
-        </table>
-
-        <h2>Facilities</h2>
-        <table>
-          ${rows([
-            ["Hostel Facility", applicant.hostelFacility],
-            ["School Bus Facility", applicant.schoolBusFacility],
-            ["KSRTC Bus Pass", applicant.ksrtcBusPass],
-          ])}
-        </table>
-
-        <script>
-          window.onload = function () {
-            window.print();
-          };
-        </script>
-      </body>
-    </html>
-  `);
-
-  win.document.close();
-};
-
+    win.document.close();
+  };
 
   /* ================= UI ================= */
 
@@ -242,63 +272,101 @@ const downloadPDF = (applicant: Applicant) => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px]">
 
-           
-<thead className="bg-gray-50">
-  <tr>
-    <Th>Application No.</Th>
-    <Th>Student Name</Th>
-    <Th>Class</Th>
-    <Th>Contact</Th>
-    <Th>Submitted Date</Th>
-    <Th>Status</Th>
-    <Th>Action</Th>
-  </tr>
-</thead>
+            <thead className="bg-gray-50">
+              <tr>
+                <Th>Application No.</Th>
+                <Th>Student Name</Th>
+                <Th>Class</Th>
+                <Th>Contact</Th>
+                <Th>Submitted Date</Th>
+                <Th>Status</Th>
+                <Th>Action</Th>
+              </tr>
+            </thead>
 
-<tbody>
-  {currentApplicants.map((applicant) => (
-    <tr key={applicant.id} className="border-t">
-      <Td>{applicant.applicationNo}</Td>
-      <Td>{applicant.fullName}</Td>
-      <Td>{applicant.applicationFor}</Td>
-      <Td>{applicant.phone}</Td>
-      <Td>
-        {applicant.submittedDate
-          ? new Date(applicant.submittedDate).toLocaleDateString()
-          : "-"}
-      </Td>
-      <Td>{applicant.status}</Td>
-      <Td>
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            onClick={() => onViewDetails(applicant)}
-          >
-            <Eye className="h-4 w-4" />
-          </Button>
+            <tbody>
+              {currentApplicants.length > 0 ? (
+                currentApplicants.map((applicant) => (
+                  <tr key={applicant.id} className="border-t">
 
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => downloadPDF(applicant)}
-          >
-            <Download className="h-4 w-4" />
-          </Button>
-        </div>
-      </Td>
-    </tr>
-  ))}
-</tbody>
+                    <Td>{applicant.applicationNo}</Td>
 
+                    <Td>{applicant.fullName}</Td>
+
+                    <Td>{applicant.applicationFor}</Td>
+
+                    <Td>{applicant.phone}</Td>
+
+                    <Td>
+                      {applicant.submittedDate
+                        ? new Date(
+                            applicant.submittedDate
+                          ).toLocaleDateString()
+                        : "-"}
+                    </Td>
+
+                    <Td>{applicant.status}</Td>
+
+                    <Td>
+                      <div className="flex items-center gap-2">
+
+                        {/* VIEW BUTTON */}
+                        <Button
+                          size="sm"
+                          onClick={() => onViewDetails(applicant)}
+                          title="View Application"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+
+                        {/* DOWNLOAD BUTTON */}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => downloadPDF(applicant)}
+                          title="Download Application"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+
+                        {/* DELETE BUTTON */}
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDelete(applicant)}
+                          title="Delete Application"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+
+                      </div>
+                    </Td>
+
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="py-10 text-center text-gray-500"
+                  >
+                    No applications found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
 
           </table>
         </div>
 
-<Pagination
-  currentPage={currentPage}
-  totalPages={totalPages}
-  onPageChange={handlePageChange}
-/>
+        {/* PAGINATION */}
+        {totalPages > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        )}
 
       </CardContent>
     </Card>

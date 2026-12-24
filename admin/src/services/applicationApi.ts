@@ -29,3 +29,9 @@ export const getCourseWiseStats = () =>
 //Recently
 export const getRecentApplications = () =>
   apiClient.get(`${API}/recent-applications`);
+
+// ================= DELETE APPLICATION =================
+
+export const deleteApplication = (id: number) => {
+  return apiClient.delete(`${API}/${id}`);
+};
